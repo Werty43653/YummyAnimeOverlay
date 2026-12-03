@@ -20,11 +20,17 @@
                 <TextBox x:Name="Address" Grid.Column="1" PlaceholderText="Вставьте HTTPS-ссылку YummyAnime или плеера" KeyDown="Address_KeyDown" />
                 <Button x:Name="GoButton" Grid.Column="2" Content="Открыть" Click="Go_Click" Margin="6,0,0,0" />
             </Grid>
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
             <StackPanel Orientation="Horizontal" Spacing="6">
                 <Button x:Name="ReloadButton" Content="Обновить" Click="Reload_Click" />
                 <Button x:Name="FocusButton" Content="Только плеер" Click="Focus_Click" />
+                <Button Content="Качество…" Click="Quality_Click" />
+                <Button Content="Озвучка и серии" Click="Settings_Click" />
+                <Button Content="Расширения и настройки" Click="Settings_Click" />
+                <Button Content="Все настройки плеера" Click="PlayerSettings_Click" />
                 <Button Content="Как закрепить" Click="Help_Click" />
             </StackPanel>
+            </ScrollViewer>
             <TextBlock x:Name="Status" FontSize="12" TextWrapping="Wrap" Foreground="#B8C5DB"
                        Text="Закрепите виджет и включите «Пропускать щелчки» в Game Bar." />
         </StackPanel>
@@ -35,9 +41,42 @@
                     <TextBlock Text="Аниме поверх игры" FontSize="24" FontWeight="SemiBold" />
                     <TextBlock Text="Вставьте адрес страницы YummyAnime сверху и нажмите «Открыть». Выберите серию и запустите видео вручную." TextWrapping="Wrap" Foreground="#CBD0DE" />
                     <TextBlock Text="Булавка → «Пропускать щелчки» → Win + G. Чтобы выбрать другую серию, снова нажмите Win + G." TextWrapping="Wrap" Foreground="#A7B6CF" />
-                    <TextBlock Text="Адрес сайта не зашит в приложение — используйте свой действующий HTTPS-адрес." TextWrapping="Wrap" FontSize="12" Foreground="#8D96A8" />
+                    <TextBlock Text="AdBlock и управление озвучкой доступны в панели настроек. Качество и остальные параметры открываются в штатном меню плеера." TextWrapping="Wrap" FontSize="12" Foreground="#8D96A8" />
                 </StackPanel>
             </Border>
         </Grid>
+        <Border x:Name="SettingsPanel" Grid.Row="1" Background="#F2191B23" Visibility="Collapsed" Padding="16" HorizontalAlignment="Right" Width="350">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="10">
+              <Button Content="Закрыть настройки" Click="Settings_Click" />
+              <TextBlock Text="Озвучка и воспроизведение" FontSize="19" FontWeight="SemiBold" />
+              <TextBlock x:Name="PlayerState" Text="Запустите видео на сайте. Списки появятся после загрузки плеера." TextWrapping="Wrap" />
+              <ComboBox x:Name="VoiceSelect" Header="Озвучка" HorizontalAlignment="Stretch" SelectionChanged="Voice_Changed" />
+              <ComboBox x:Name="SeasonSelect" Header="Сезон" HorizontalAlignment="Stretch" SelectionChanged="Season_Changed" />
+              <ComboBox x:Name="EpisodeSelect" Header="Серия" HorizontalAlignment="Stretch" SelectionChanged="Episode_Changed" />
+              <Button Content="Качество — меню плеера" Click="Quality_Click" />
+              <Button Content="Все настройки плеера" Click="PlayerSettings_Click" />
+              <TextBlock Text="Скорость" />
+              <ComboBox x:Name="SpeedSelect" HorizontalAlignment="Stretch" SelectedIndex="2" SelectionChanged="Speed_Changed">
+                <ComboBoxItem Content="0.5×" Tag="0.5" /><ComboBoxItem Content="0.75×" Tag="0.75" />
+                <ComboBoxItem Content="1×" Tag="1" /><ComboBoxItem Content="1.25×" Tag="1.25" />
+                <ComboBoxItem Content="1.5×" Tag="1.5" /><ComboBoxItem Content="1.75×" Tag="1.75" /><ComboBoxItem Content="2×" Tag="2" />
+              </ComboBox>
+              <Slider x:Name="VolumeSlider" Header="Громкость" Minimum="0" Maximum="100" Value="100" ValueChanged="Volume_Changed" />
+              <Slider x:Name="OpacitySlider" Header="Непрозрачность оверлея" Minimum="20" Maximum="100" Value="100" />
+              <TextBlock Text="Расширения" FontSize="19" FontWeight="SemiBold" />
+              <ToggleSwitch x:Name="AdBlockToggle" Header="AdBlock — блокировка рекламных доменов" IsOn="True" />
+              <TextBlock x:Name="BlockedCount" Text="Заблокировано: 0" />
+              <ToggleSwitch x:Name="PopupToggle" Header="Блокировать всплывающие окна" IsOn="True" />
+              <ToggleSwitch x:Name="HideControlsToggle" Header="Скрывать панель в игре" IsOn="True" />
+              <ToggleSwitch x:Name="RestoreAddressToggle" Header="Запоминать адрес страницы" IsOn="True" />
+              <TextBox x:Name="CustomDomains" Header="Блокировать домены, по одному на строку" AcceptsReturn="True" TextWrapping="Wrap" Height="85" MaxLength="2048" />
+              <TextBox x:Name="AllowedDomains" Header="Исключения AdBlock, по одному на строку" AcceptsReturn="True" TextWrapping="Wrap" Height="85" MaxLength="2048" />
+              <TextBlock Text="AdBlock использует небольшой встроенный список и ваши домены. Если видео перестало работать, добавьте сайт в исключения или отключите блокировку и обновите страницу." TextWrapping="Wrap" FontSize="12" />
+              <Button Content="Сохранить настройки" Click="SaveSettings_Click" />
+              <TextBlock Text="Во время игры закрепите виджет и включите «Пропускать щелчки» в Game Bar. Чтобы изменить настройки, нажмите Win + G." TextWrapping="Wrap" FontSize="12" />
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
     </Grid>
 </Page>

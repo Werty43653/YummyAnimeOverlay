@@ -39,12 +39,14 @@
   <ItemGroup>
     <Compile Include="App.xaml.cs"><DependentUpon>App.xaml</DependentUpon></Compile>
     <Compile Include="PlayerPage.xaml.cs"><DependentUpon>PlayerPage.xaml</DependentUpon></Compile>
+    <Compile Include="PlayerPage.Settings.cs" />
+    <Compile Include="AdBlocker.cs" />
     <ApplicationDefinition Include="App.xaml"><Generator>MSBuild:Compile</Generator></ApplicationDefinition>
     <Page Include="PlayerPage.xaml"><Generator>MSBuild:Compile</Generator></Page>
     <AppxManifest Include="Package.appxmanifest"><SubType>Designer</SubType></AppxManifest>
     <Content Include="Assets\*.png" />
     <Content Include="GameBar\*.png" />
-    <Content Include="Scripts\focus-player.js" />
+    <Content Include="Scripts\*.js" />
     <Content Include="Properties\Default.rd.xml" />
   </ItemGroup>
   <ItemGroup>

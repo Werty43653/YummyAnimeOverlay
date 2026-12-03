@@ -25,6 +25,7 @@ namespace YummyGameBar
         public PlayerPage()
         {
             InitializeComponent();
+            InitializeSettings();
             Loaded += Page_Loaded;
         }
 
@@ -43,7 +44,7 @@ namespace YummyGameBar
         private async void Page_Loaded(object sender, RoutedEventArgs e)
         {
             Loaded -= Page_Loaded;
-            Address.Text = ApplicationData.Current.LocalSettings.Values["LastAddress"] as string ?? "";
+            Address.Text = restoreAddress ? ApplicationData.Current.LocalSettings.Values["LastAddress"] as string ?? "https://yammyanime.club/catalog/item/zvezdnoe-ditja-w2" : "";
             // Do not auto-load an old video or restore time-limited player URLs.
             try { await EnsureBrowserAsync(); }
             catch (Exception ex) { ShowError("Не удалось запустить WebView2", ex); }
@@ -68,6 +69,8 @@ namespace YummyGameBar
             await Browser.EnsureCoreWebView2Async();
             if (disposed) return;
             var core = Browser.CoreWebView2;
+            await SetupBrowserSettingsAsync(core);
+            if (disposed) return;
             core.NavigationStarting += NavigationStarting;
             core.NavigationCompleted += NavigationCompleted;
             core.NewWindowRequested += NewWindowRequested;
@@ -100,7 +103,7 @@ namespace YummyGameBar
             {
                 await EnsureBrowserAsync();
                 if (disposed) return;
-                ApplicationData.Current.LocalSettings.Values["LastAddress"] = uri.AbsoluteUri;
+                if (restoreAddress) ApplicationData.Current.LocalSettings.Values["LastAddress"] = uri.AbsoluteUri;
                 Welcome.Visibility = Visibility.Collapsed;
                 Browser.CoreWebView2.Navigate(uri.AbsoluteUri);
             }
@@ -129,6 +132,12 @@ namespace YummyGameBar
                 return;
             }
             focused = false;
+            activePlayerFrame = "";
+            configuredFrames.Clear();
+            VoiceSelect.ItemsSource = null; VoiceSelect.Tag = null;
+            SeasonSelect.ItemsSource = null; SeasonSelect.Tag = null;
+            EpisodeSelect.ItemsSource = null; EpisodeSelect.Tag = null;
+            PlayerState.Text = "Ожидание загрузки плеера…";
             fullscreen = false;
             FocusButton.Content = "Только плеер";
             Status.Text = "Загрузка страницы…";
@@ -150,6 +159,11 @@ namespace YummyGameBar
             // Keep popup ads or script-initiated windows from stealing the game's focus.
             // User can copy a required player URL and paste it into the address bar.
             args.Handled = true;
+            if (!blockPopups && args.IsUserInitiated && TryGetWebAddress(args.Uri, out var popup))
+            {
+                sender.Navigate(popup.AbsoluteUri);
+                return;
+            }
             Status.Text = "Всплывающее окно заблокировано. Если это ссылка плеера, скопируйте её в адресную строку.";
         }
 
@@ -214,10 +228,11 @@ namespace YummyGameBar
             if (disposed) return;
             var playing = widget != null && widget.GameBarDisplayMode == XboxGameBarDisplayMode.PinnedOnly;
             var passThrough = playing && widget.Pinned && widget.ClickThroughEnabled;
-            Toolbar.Visibility = playing || fullscreen ? Visibility.Collapsed : Visibility.Visible;
+            Toolbar.Visibility = (playing && hideControls) || fullscreen ? Visibility.Collapsed : Visibility.Visible;
+            if (playing) SettingsPanel.Visibility = Visibility.Collapsed;
             // Game Bar performs native input routing. IsHitTestVisible alone cannot do that.
             Browser.IsHitTestVisible = !passThrough;
-            Root.Opacity = widget == null ? 1 : Math.Max(0, Math.Min(1, widget.RequestedOpacity / 100.0));
+            Root.Opacity = opacity * (widget == null ? 1 : Math.Max(0, Math.Min(1, widget.RequestedOpacity / 100.0)));
             if (!playing)
                 Status.Text = widget?.ClickThroughEnabled == true
                     ? "Пропуск щелчков включён. Закрепите виджет и нажмите Win + G для игры."
@@ -254,6 +269,8 @@ namespace YummyGameBar
                 core.NewWindowRequested -= NewWindowRequested;
                 core.ContainsFullScreenElementChanged -= FullscreenChanged;
                 core.PermissionRequested -= PermissionRequested;
+                core.WebResourceRequested -= WebResourceRequested;
+                core.WebMessageReceived -= PlayerMessageReceived;
             }
             Browser.Close();
         }

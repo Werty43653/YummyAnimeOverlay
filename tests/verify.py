@@ -25,10 +25,10 @@ def verify_project():
     assert 'Id="YummyPlayer"' in manifest
     for rel in re.findall(r'(?:Logo|Image)="(Assets\\[^\"]+)"', manifest):
         assert (APP / rel.replace('\\', '/')).is_file(), rel
-    code = (APP / 'PlayerPage.xaml.cs').read_text(encoding='utf-8')
+    code = '\n'.join(p.read_text(encoding='utf-8') for p in APP.glob('PlayerPage*.cs'))
     xaml = ET.parse(APP / 'PlayerPage.xaml')
     for element in xaml.iter():
-        for event in ('Click', 'KeyDown'):
+        for event in ('Click', 'KeyDown', 'SelectionChanged', 'ValueChanged'):
             if event in element.attrib:
                 assert re.search(r'\b' + element.attrib[event] + r'\s*\(', code)
     print('PASS: XML/XAML, package assets, project inputs and event bindings')
@@ -41,6 +41,8 @@ def verify_player():
         options = {'headless': True, 'args': ['--no-sandbox']}
         if os.environ.get('CHROMIUM_EXECUTABLE'):
             options['executable_path'] = os.environ['CHROMIUM_EXECUTABLE']
+        if os.environ.get('CHROMIUM_CHANNEL'):
+            options['channel'] = os.environ['CHROMIUM_CHANNEL']
         browser = p.chromium.launch(**options)
         page = browser.new_page(viewport={'width': 960, 'height': 640})
         page.set_content('''<html><head></head><body style="margin: 0; background: red">
@@ -78,8 +80,44 @@ def verify_player():
         assert page.evaluate(script) == 'focused'
         assert page.locator('video[data-yummy-gamebar-player]').count() == 1
         assert page.evaluate(script) == 'restored'
+        verify_bridge(browser)
         browser.close()
     print('PASS: Chromium player selection, viewport fit, iframe identity/state, style restoration, empty page and video')
+
+
+def verify_bridge(browser):
+    source = (APP / 'Scripts/player-bridge.js').read_text(encoding='utf-8').replace('__HOST_TOKEN__', '"test-token"')
+    page = browser.new_page()
+    page.add_init_script('''window.__messages = [];
+      window.chrome = window.chrome || {};
+      window.chrome.webview = {postMessage: message => window.__messages.push(message)};''')
+    page.add_init_script(source)
+    top_html = '<body><iframe style="width:640px;height:360px" src="https://ceramet.net/fixture"></iframe></body>'
+    player_html = '''<body><video></video>
+      <div class="voiceSelect"><div class="ultimateSelect_option ultimateSelect_option__isSelected" data-value="841">StudioBand</div>
+      <div class="ultimateSelect_option" data-value="22">AniDUB</div></div>
+      <div class="episodeSelect"><div class="ultimateSelect_option" data-value="1">1 episode</div></div>
+      <script>for (const node of document.querySelectorAll('.voiceSelect .ultimateSelect_option')) {
+        node.onclick = () => {
+          for (const option of node.parentElement.children) option.classList.remove('ultimateSelect_option__isSelected');
+          node.classList.add('ultimateSelect_option__isSelected');
+        };
+      }</script></body>'''
+    page.route('**/*', lambda route: route.fulfill(status=200, content_type='text/html',
+        body=top_html if 'yammyanime.club' in route.request.url else player_html))
+    page.goto('https://yammyanime.club/fixture')
+    page.wait_for_function('window.__messages.some(m => m.state?.player === "Parlorate")')
+    frame_id = page.evaluate('window.__messages.at(-1).state.id')
+    command = {'token': 'test-token', 'target': frame_id, 'action': 'voice', 'value': '22'}
+    page.evaluate('(command) => window.__yummyPlayerBridge.command(command)', command)
+    page.wait_for_function('window.__messages.some(m => m.state?.voices.some(v => v.value === "22" && v.selected))')
+    # Messages and commands cross the iframe boundary without exposing native APIs.
+    command['token'] = 'wrong-token'
+    command['value'] = '841'
+    page.evaluate('(command) => window.__yummyPlayerBridge.command(command)', command)
+    assert page.frame_locator('iframe').locator('.voiceSelect .ultimateSelect_option__isSelected').get_attribute('data-value') == '22'
+    page.close()
+    print('PASS: nested player messages, voice selection and invalid-token rejection')
 
 
 if __name__ == '__main__':

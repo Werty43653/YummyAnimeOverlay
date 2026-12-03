@@ -28,6 +28,22 @@ jobs:
       - name: Check project inputs
         shell: pwsh
         run: python tests/verify.py --static-only
+      - name: Test AdBlock domain matching
+        shell: powershell
+        run: |
+          $compiler = Join-Path (Split-Path (Get-Command MSBuild.exe).Source) '..\Roslyn\csc.exe'
+          $testExecutable = Join-Path $env:RUNNER_TEMP 'AdBlockerTests.exe'
+          & $compiler /nologo "/out:$testExecutable" YummyGameBar/AdBlocker.cs tests/AdBlockerTests.cs
+          if ($LASTEXITCODE -ne 0) { throw 'AdBlock tests did not compile' }
+          & $testExecutable
+          if ($LASTEXITCODE -ne 0) { throw 'AdBlock tests failed' }
+      - name: Test player bridge and iframe preservation in Edge
+        shell: pwsh
+        env:
+          CHROMIUM_CHANNEL: msedge
+        run: |
+          python -m pip install playwright
+          python tests/verify.py
       - name: Build signed sideload package
         shell: powershell
         run: ./scripts/Package-Windows.ps1
