@@ -1,0 +1,40 @@
+name: Build Yummy Game Bar for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'YummyGameBar/**'
+      - 'YummyGameBar.sln'
+      - 'NuGet.Config'
+      - 'scripts/**'
+      - '.github/workflows/windows-package.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: microsoft/setup-msbuild@v3
+        with:
+          vs-version: '[17.0,18.0)'
+          msbuild-architecture: x64
+      - name: Check project inputs
+        shell: pwsh
+        run: python tests/verify.py --static-only
+      - name: Build signed sideload package
+        shell: powershell
+        run: ./scripts/Package-Windows.ps1
+      - name: Upload installable package and dependencies
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: YummyGameBar-Windows-x64
+          path: artifacts/package/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+.vs/
+artifacts/
+**/__pycache__/
+*.pfx
+*.p12
+*.cer
+*.user
+*.suo
