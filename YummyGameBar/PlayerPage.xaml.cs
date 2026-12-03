@@ -43,7 +43,8 @@ namespace YummyGameBar
         private async void Page_Loaded(object sender, RoutedEventArgs e)
         {
             Loaded -= Page_Loaded;
-            Address.Text = restoreAddress ? ApplicationData.Current.LocalSettings.Values["LastAddress"] as string ?? "https://yammyanime.club/catalog/item/zvezdnoe-ditja-w2" : "";
+            if (restoreAddress && ApplicationData.Current.LocalSettings.Values["LastAddress"] is string lastAddress)
+                Address.Text = lastAddress;
             // Do not auto-load an old video or restore time-limited player URLs.
             try { await EnsureBrowserAsync(); }
             catch (Exception ex) { ShowError("Не удалось запустить WebView2", ex); }
