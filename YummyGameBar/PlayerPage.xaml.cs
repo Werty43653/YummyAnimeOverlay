@@ -36,7 +36,6 @@ namespace YummyGameBar
             if (widget == null) return;
             widget.GameBarDisplayModeChanged += Widget_Changed;
             widget.ClickThroughEnabledChanged += Widget_Changed;
-            widget.RequestedOpacityChanged += Widget_Changed;
             widget.VisibleChanged += Widget_Changed;
             UpdatePresentation();
         }
@@ -232,7 +231,9 @@ namespace YummyGameBar
             if (playing) SettingsPanel.Visibility = Visibility.Collapsed;
             // Game Bar performs native input routing. IsHitTestVisible alone cannot do that.
             Browser.IsHitTestVisible = !passThrough;
-            Root.Opacity = opacity * (widget == null ? 1 : Math.Max(0, Math.Min(1, widget.RequestedOpacity / 100.0)));
+            // Keep the controls readable while Game Bar is open. Once pinned,
+            // use the widget's own setting as the sole opacity control.
+            Root.Opacity = playing ? pinnedOpacity : 1.0;
             if (!playing)
                 Status.Text = widget?.ClickThroughEnabled == true
                     ? "Пропуск щелчков включён. Закрепите виджет и нажмите Win + G для игры."
@@ -257,7 +258,6 @@ namespace YummyGameBar
             {
                 widget.GameBarDisplayModeChanged -= Widget_Changed;
                 widget.ClickThroughEnabledChanged -= Widget_Changed;
-                widget.RequestedOpacityChanged -= Widget_Changed;
                 widget.VisibleChanged -= Widget_Changed;
                 widget = null;
             }

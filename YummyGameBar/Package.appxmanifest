@@ -4,7 +4,7 @@
  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
  IgnorableNamespaces="uap uap3 mp">
- <Identity Name="YummyGameBar" Publisher="CN=YummyGameBar" Version="1.0.0.0" />
+ <Identity Name="YummyGameBar" Publisher="CN=YummyGameBar" Version="1.0.1.0" />
  <mp:PhoneIdentity PhoneProductId="54e6bbf7-1093-4edb-948d-40afc16bc38c" PhonePublisherId="00000000-0000-0000-0000-000000000000" />
  <Properties>
   <DisplayName>Yummy Game Bar</DisplayName>

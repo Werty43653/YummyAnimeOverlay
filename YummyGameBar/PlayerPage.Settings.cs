@@ -22,7 +22,7 @@ namespace YummyGameBar
         private bool blockPopups = true;
         private bool hideControls = true;
         private bool restoreAddress = true;
-        private double opacity = 1;
+        private double pinnedOpacity = 1.0;
         private int blockedRequests;
 
         private void InitializeSettings()
@@ -48,7 +48,7 @@ namespace YummyGameBar
             blockPopups = PopupToggle.IsOn;
             hideControls = HideControlsToggle.IsOn;
             restoreAddress = RestoreAddressToggle.IsOn;
-            opacity = OpacitySlider.Value / 100.0;
+            pinnedOpacity = OpacitySlider.Value / 100.0;
         }
 
         private void SaveSettings_Click(object sender, RoutedEventArgs e)
