@@ -23,7 +23,7 @@ try {
     $solution = Join-Path $projectRoot 'YummyGameBar.sln'
     $arguments = @(
         $solution,
-        '/restore', '/t:Build', '/m',
+        '/restore', '/t:Build', '/m', '/v:minimal',
         '/p:Configuration=Release', '/p:Platform=x64',
         "/p:TargetPlatformVersion=$WindowsSdkVersion",
         '/p:GenerateAppxPackageOnBuild=true',
@@ -42,7 +42,14 @@ try {
     })
     if ($packages.Count -eq 0) { throw 'Build produced no YummyGameBar installable package.' }
     foreach ($package in $packages) {
-        Export-Certificate -Cert $certificate -FilePath (Join-Path $package.DirectoryName 'YummyGameBar.cer') | Out-Null
+        $publicCertificates = @(Get-ChildItem $package.DirectoryName -File -Filter '*.cer')
+        if ($publicCertificates.Count -eq 0) {
+            Export-Certificate -Cert $certificate -FilePath (Join-Path $package.DirectoryName 'YummyGameBar.cer') | Out-Null
+        }
+        $publicCertificates = @(Get-ChildItem $package.DirectoryName -File -Filter '*.cer')
+        if ($publicCertificates.Count -ne 1) { throw 'The installer requires exactly one public signing certificate.' }
+        $publicCertificate = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($publicCertificates[0].FullName)
+        if ($publicCertificate.Thumbprint -ne $certificate.Thumbprint) { throw 'Public certificate does not match the package signing certificate.' }
     }
     $installer = @(Get-ChildItem $output -Recurse -File -Filter 'Add-AppDevPackage.ps1')
     if ($installer.Count -eq 0) { throw 'The SDK did not generate Add-AppDevPackage.ps1.' }
