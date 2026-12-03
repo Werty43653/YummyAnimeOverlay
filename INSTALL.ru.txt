@@ -20,13 +20,26 @@
    Каждая сборка создаёт собственный сертификат.
 
 3. В Windows PowerShell под своей обычной учётной записью снова перейдите
-   в папку с пакетом и установите его вместе с зависимостями:
+   в папку с пакетом и выполните:
 
-   $deps = @(Get-ChildItem '.\Dependencies\x64\*.appx' -File | Select-Object -ExpandProperty FullName)
-   Add-AppxPackage -Path '.\YummyGameBar_1.0.0.0_x64.msix' -DependencyPath $deps -ErrorAction Stop
+   Add-AppxPackage -Path '.\YummyGameBar_1.0.0.0_x64.msix' -ErrorAction Stop
    Get-AppxPackage -Name YummyGameBar | Select-Object Name, Version, Status
 
    Если имя папки или пакета отличается, подставьте имя из вашей сборки.
+   Windows использует подходящие библиотеки, уже установленные для вашей
+   учётной записи. При ошибке 0x80073CF3 проверьте описание ошибки.
+   Если оно называет отсутствующую библиотеку, передайте её файл из
+   Dependencies\x64 в параметре -DependencyPath. Если не хватает нескольких
+   библиотек, передайте их пути через запятую. Например, для Microsoft.UI.Xaml.2.8:
+
+   Add-AppxPackage -Path '.\YummyGameBar_1.0.0.0_x64.msix' -DependencyPath '.\Dependencies\x64\Microsoft.UI.Xaml.2.8.appx' -ErrorAction Stop
+
+   При ошибке 0x80073D02 сохраните работу, закройте перечисленные Windows
+   приложения и повторите команду. Если Windows снова перечисляет фоновые
+   приложения, выполните перезагрузку и попробуйте установить пакет до запуска
+   Game Bar, Microsoft Store и других приложений. Если ошибка повторится,
+   Get-AppxLog -ActivityID <ActivityId> покажет подробности блокировки.
+
    Команда Add-AppxPackage использует штатную установку Windows. Скрипты
    Install.ps1 и Add-AppDevPackage.ps1 из Windows SDK могут запрашивать
    лицензию разработчика. Для этого способа они не нужны. На компьютере,
