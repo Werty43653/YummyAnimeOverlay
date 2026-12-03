@@ -37,15 +37,17 @@
         <Grid Grid.Row="1">
             <controls:WebView2 x:Name="Browser" />
             <Border x:Name="Welcome" Background="#101116" Padding="20">
-                <StackPanel VerticalAlignment="Center" Spacing="12">
-                    <TextBlock Text="Аниме поверх игры" FontSize="24" FontWeight="SemiBold" />
-                    <TextBlock Text="Вставьте адрес страницы YummyAnime сверху и нажмите «Открыть». Выберите серию и запустите видео вручную." TextWrapping="Wrap" Foreground="#CBD0DE" />
-                    <TextBlock Text="Булавка → «Пропускать щелчки» → Win + G. Чтобы выбрать другую серию, снова нажмите Win + G." TextWrapping="Wrap" Foreground="#A7B6CF" />
-                    <TextBlock Text="AdBlock и управление озвучкой доступны в панели настроек. Качество и остальные параметры открываются в штатном меню плеера." TextWrapping="Wrap" FontSize="12" Foreground="#8D96A8" />
-                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel VerticalAlignment="Center" Spacing="12">
+                        <TextBlock Text="Аниме поверх игры" FontSize="24" FontWeight="SemiBold" />
+                        <TextBlock Text="Вставьте адрес страницы YummyAnime сверху и нажмите «Открыть». Выберите серию и запустите видео вручную." TextWrapping="Wrap" Foreground="#CBD0DE" />
+                        <TextBlock Text="Булавка → «Пропускать щелчки» → Win + G. Чтобы выбрать другую серию, снова нажмите Win + G." TextWrapping="Wrap" Foreground="#A7B6CF" />
+                        <TextBlock Text="AdBlock и управление озвучкой доступны в панели настроек. Качество и остальные параметры открываются в штатном меню плеера." TextWrapping="Wrap" FontSize="12" Foreground="#8D96A8" />
+                    </StackPanel>
+                </ScrollViewer>
             </Border>
         </Grid>
-        <Border x:Name="SettingsPanel" Grid.Row="1" Background="#F2191B23" Visibility="Collapsed" Padding="16" HorizontalAlignment="Right" Width="350">
+        <Border x:Name="SettingsPanel" Grid.RowSpan="2" Background="#F2191B23" Visibility="Collapsed" Padding="12" MaxWidth="350">
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="10">
               <Button Content="Закрыть настройки" Click="Settings_Click" />
@@ -65,14 +67,14 @@
               <Slider x:Name="VolumeSlider" Header="Громкость" Minimum="0" Maximum="100" Value="100" ValueChanged="Volume_Changed" />
               <Slider x:Name="OpacitySlider" Header="Непрозрачность в игре (%)" Minimum="20" Maximum="100" Value="100" />
               <TextBlock Text="Расширения" FontSize="19" FontWeight="SemiBold" />
-              <ToggleSwitch x:Name="AdBlockToggle" Header="AdBlock — блокировка рекламных доменов" IsOn="True" />
+              <ToggleSwitch x:Name="AdBlockToggle" Header="AdBlock" IsOn="True" />
               <TextBlock x:Name="BlockedCount" Text="Заблокировано: 0" />
               <ToggleSwitch x:Name="PopupToggle" Header="Блокировать всплывающие окна" IsOn="True" />
               <ToggleSwitch x:Name="HideControlsToggle" Header="Скрывать панель в игре" IsOn="True" />
               <ToggleSwitch x:Name="RestoreAddressToggle" Header="Запоминать адрес страницы" IsOn="True" />
-              <TextBox x:Name="CustomDomains" Header="Блокировать домены, по одному на строку" AcceptsReturn="True" TextWrapping="Wrap" Height="85" MaxLength="2048" />
-              <TextBox x:Name="AllowedDomains" Header="Исключения AdBlock, по одному на строку" AcceptsReturn="True" TextWrapping="Wrap" Height="85" MaxLength="2048" />
-              <TextBlock Text="AdBlock использует небольшой встроенный список и ваши домены. Если видео перестало работать, добавьте сайт в исключения или отключите блокировку и обновите страницу." TextWrapping="Wrap" FontSize="12" />
+              <TextBox x:Name="CustomDomains" Header="Блокировать домены" AcceptsReturn="True" TextWrapping="Wrap" Height="85" MaxLength="2048" />
+              <TextBox x:Name="AllowedDomains" Header="Исключения AdBlock" AcceptsReturn="True" TextWrapping="Wrap" Height="85" MaxLength="2048" />
+              <TextBlock Text="Вводите по одному домену на строку. Если видео перестало работать, добавьте сайт в исключения или отключите блокировку и обновите страницу." TextWrapping="Wrap" FontSize="12" />
               <Button Content="Сохранить настройки" Click="SaveSettings_Click" />
               <TextBlock Text="Во время игры закрепите виджет и включите «Пропускать щелчки» в Game Bar. Чтобы изменить настройки, нажмите Win + G." TextWrapping="Wrap" FontSize="12" />
             </StackPanel>

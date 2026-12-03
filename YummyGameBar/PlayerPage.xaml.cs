@@ -227,17 +227,17 @@ namespace YummyGameBar
         {
             if (disposed) return;
             var playing = widget != null && widget.GameBarDisplayMode == XboxGameBarDisplayMode.PinnedOnly;
-            var passThrough = playing && widget.Pinned && widget.ClickThroughEnabled;
             Toolbar.Visibility = (playing && hideControls) || fullscreen ? Visibility.Collapsed : Visibility.Visible;
             if (playing) SettingsPanel.Visibility = Visibility.Collapsed;
-            // Game Bar performs native input routing. IsHitTestVisible alone cannot do that.
-            Browser.IsHitTestVisible = !passThrough;
+            // Lock all widget controls in the game. Game Bar independently routes clicks
+            // to the game when its Click-through setting is enabled.
+            Root.IsHitTestVisible = !playing;
             // Keep the controls readable while Game Bar is open. Once pinned,
             // use the widget's own setting as the sole opacity control.
             Root.Opacity = playing ? pinnedOpacity : 1.0;
             if (!playing)
                 Status.Text = widget?.ClickThroughEnabled == true
-                    ? "Пропуск щелчков включён. Закрепите виджет и нажмите Win + G для игры."
+                    ? "Пропуск щелчков включён. В игре кнопки заблокированы. Win + G — управление видео."
                     : "Включите «Пропускать щелчки» в Game Bar, чтобы видео не забирало клики в игре.";
             ReloadButton.IsEnabled = Browser.CoreWebView2 != null;
             FocusButton.IsEnabled = Browser.CoreWebView2 != null && focusScript != null;

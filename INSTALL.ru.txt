@@ -5,10 +5,10 @@
    либо Windows 11. Для просмотра нужны Xbox Game Bar и WebView2 Runtime.
 
 2. Откройте Windows PowerShell от имени администратора и перейдите в папку
-   YummyGameBar_1.0.2.0_x64_Test внутри распакованного архива. Проверьте
+   YummyGameBar_1.0.3.0_x64_Test внутри распакованного архива. Проверьте
    отпечаток тестового сертификата перед импортом:
 
-   $certPath = (Resolve-Path '.\YummyGameBar_1.0.2.0_x64.cer').Path
+   $certPath = (Resolve-Path '.\YummyGameBar_1.0.3.0_x64.cer').Path
    $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2 -ArgumentList $certPath
    $build = Get-Content '..\build-info.json' -Raw -Encoding UTF8 | ConvertFrom-Json
    if ($cert.Thumbprint -ne $build.certificate_thumbprint) { throw 'Signing certificate thumbprint mismatch' }
@@ -22,7 +22,7 @@
 3. В Windows PowerShell под своей обычной учётной записью снова перейдите
    в папку с пакетом и выполните:
 
-   Add-AppxPackage -Path '.\YummyGameBar_1.0.2.0_x64.msix' -ErrorAction Stop
+   Add-AppxPackage -Path '.\YummyGameBar_1.0.3.0_x64.msix' -ErrorAction Stop
    Get-AppxPackage -Name YummyGameBar | Select-Object Name, Version, Status
 
    Если имя папки или пакета отличается, подставьте имя из вашей сборки.
@@ -32,7 +32,7 @@
    Dependencies\x64 в параметре -DependencyPath. Если не хватает нескольких
    библиотек, передайте их пути через запятую. Например, для Microsoft.UI.Xaml.2.8:
 
-   Add-AppxPackage -Path '.\YummyGameBar_1.0.2.0_x64.msix' -DependencyPath '.\Dependencies\x64\Microsoft.UI.Xaml.2.8.appx' -ErrorAction Stop
+   Add-AppxPackage -Path '.\YummyGameBar_1.0.3.0_x64.msix' -DependencyPath '.\Dependencies\x64\Microsoft.UI.Xaml.2.8.appx' -ErrorAction Stop
 
    При ошибке 0x80073D02 сохраните работу, закройте перечисленные Windows
    приложения и повторите команду. Если Windows снова перечисляет фоновые
